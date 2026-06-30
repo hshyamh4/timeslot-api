@@ -34,6 +34,7 @@ services:
       DB_NAME: timeslotdb
       DB_USER: timeslot
       DB_PASSWORD: timeslot
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=UTC"
     depends_on:
       mysql:
         condition: service_healthy

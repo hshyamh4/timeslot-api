@@ -37,6 +37,9 @@ spring:
   cache:
     type: simple
 
+  jackson:
+    time-zone: UTC
+
 server:
   port: 8080
   tomcat:
