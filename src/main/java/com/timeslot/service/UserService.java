@@ -26,7 +26,7 @@ public class UserService {
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            log.warn("Rejected user creation — email already registered: {}", request.email());
+            log.warn("Rejected user creation — email already registered: {}", maskEmail(request.email()));
             throw new BusinessException("User already exists with email: " + request.email());
         }
 
@@ -46,7 +46,7 @@ public class UserService {
         user = userRepository.save(user);
 
         log.info("Created user id={} name='{}' email={} calendarId={}",
-            user.getId(), user.getName(), user.getEmail(), calendar.getId());
+            user.getId(), user.getName(), maskEmail(user.getEmail()), calendar.getId());
         return toResponse(user);
     }
 
@@ -72,5 +72,12 @@ public class UserService {
             user.getCalendar() != null ? user.getCalendar().getId() : null,
             user.getCreatedAt()
         );
+    }
+
+    // keeps first char + masks local part, e.g. alice@example.com → a***@example.com
+    private static String maskEmail(String email) {
+        int at = email.indexOf('@');
+        if (at < 0) return "***";
+        return email.charAt(0) + "***" + email.substring(at);
     }
 }
