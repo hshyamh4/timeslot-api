@@ -74,7 +74,7 @@ public class UserService {
         );
     }
 
-    // keeps first char + masks local part, e.g. alice@example.com → a***@example.com
+    // keeps first char + masks local part, e.g. syam@example.com → s***@example.com
     private static String maskEmail(String email) {
         int at = email.indexOf('@');
         if (at < 0) return "***";

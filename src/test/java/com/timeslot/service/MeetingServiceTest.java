@@ -57,7 +57,7 @@ class MeetingServiceTest {
     @Test
     @DisplayName("Books meeting on FREE slot successfully")
     void bookMeeting_success() {
-        var request = new BookMeetingRequest("Team Sync", "Weekly sync", List.of("bob@test.com"));
+        var request = new BookMeetingRequest("Team Sync", "Weekly sync", List.of("sarith@test.com"));
 
         when(timeSlotRepository.findByIdWithMeeting(freeSlot.getId())).thenReturn(Optional.of(freeSlot));
         when(timeSlotRepository.save(any())).thenReturn(freeSlot);
