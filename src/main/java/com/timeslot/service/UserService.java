@@ -74,10 +74,12 @@ public class UserService {
         );
     }
 
-    // keeps first char + masks local part, e.g. syam@example.com → s***@example.com
+    // syam@example.com → s***@example.com
+    // sy@example.com   → ***@example.com  (too short to reveal any char safely)
     private static String maskEmail(String email) {
         int at = email.indexOf('@');
-        if (at < 0) return "***";
+        if (at <= 0) return "***";
+        if (at <= 2) return "***" + email.substring(at);
         return email.charAt(0) + "***" + email.substring(at);
     }
 }
