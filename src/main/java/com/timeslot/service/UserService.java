@@ -26,6 +26,7 @@ public class UserService {
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
+            log.warn("Rejected user creation — email already registered: {}", request.email());
             throw new BusinessException("User already exists with email: " + request.email());
         }
 
@@ -44,12 +45,14 @@ public class UserService {
         user.setCalendar(calendar);
         user = userRepository.save(user);
 
-        log.info("Created user {} with calendar {}", user.getId(), calendar.getId());
+        log.info("Created user id={} name='{}' email={} calendarId={}",
+            user.getId(), user.getName(), user.getEmail(), calendar.getId());
         return toResponse(user);
     }
 
     @Transactional(readOnly = true)
     public UserResponse getUser(UUID userId) {
+        log.debug("Fetching user id={}", userId);
         return userRepository.findByIdWithCalendar(userId)
             .map(this::toResponse)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -57,6 +60,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public Page<UserResponse> listUsers(Pageable pageable) {
+        log.debug("Listing users page={} size={}", pageable.getPageNumber(), pageable.getPageSize());
         return userRepository.findAll(pageable).map(this::toResponse);
     }
 

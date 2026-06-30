@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -45,14 +46,17 @@ public class MeetingService {
         }
 
         if (slot.getStatus() != SlotStatus.FREE) {
+            log.warn("Rejected booking — slot not FREE slotId={} currentStatus={} calendarId={}",
+                slotId, slot.getStatus(), calendarId);
             throw new BusinessException(
                 "Slot is not available for booking. Current status: " + slot.getStatus());
         }
 
+        List<String> participants = request.participants() != null ? request.participants() : Collections.emptyList();
         var meeting = Meeting.builder()
             .title(request.title())
             .description(request.description())
-            .participants(request.participants() != null ? request.participants() : Collections.emptyList())
+            .participants(participants)
             .timeSlot(slot)
             .build();
 
@@ -61,13 +65,16 @@ public class MeetingService {
         slot.setMeeting(meeting);
 
         timeSlotRepository.save(slot);  // cascades to meeting
-        log.info("Meeting '{}' booked on slot {} in calendar {}", request.title(), slotId, calendarId);
+        log.info("Booked meeting id={} title='{}' slotId={} calendarId={} start={} end={} participants={}",
+            meeting.getId(), meeting.getTitle(), slotId, calendarId,
+            slot.getStartTime(), slot.getEndTime(), participants.size());
 
         return toResponse(meeting, slot.getStartTime(), slot.getEndTime());
     }
 
     @Transactional(readOnly = true)
     public MeetingResponse getMeeting(UUID calendarId, UUID meetingId) {
+        log.debug("Fetching meeting id={} calendarId={}", meetingId, calendarId);
         var meeting = meetingRepository.findById(meetingId)
             .orElseThrow(() -> new ResourceNotFoundException("Meeting", meetingId));
 
@@ -94,11 +101,14 @@ public class MeetingService {
         timeSlotRepository.save(slot);
         meetingRepository.delete(meeting);
 
-        log.info("Cancelled meeting {} — slot {} is now FREE", meetingId, slot.getId());
+        log.info("Cancelled meeting id={} title='{}' slotId={} calendarId={} — slot is now FREE",
+            meetingId, meeting.getTitle(), slot.getId(), calendarId);
     }
 
     @Transactional(readOnly = true)
     public PageResponse<MeetingResponse> listMeetings(UUID calendarId, Instant from, Instant to, Pageable pageable) {
+        log.debug("Listing meetings calendarId={} from={} to={} page={} size={}",
+            calendarId, from, to, pageable.getPageNumber(), pageable.getPageSize());
         calendarRepository.findById(calendarId)
             .orElseThrow(() -> new ResourceNotFoundException("Calendar", calendarId));
 
