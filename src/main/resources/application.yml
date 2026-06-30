@@ -56,6 +56,9 @@ management:
     export:
       prometheus:
         enabled: true
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request; lower in high-traffic prod (e.g. 0.1)
 
 springdoc:
   api-docs:
@@ -68,6 +71,8 @@ springdoc:
     try-it-out-enabled: true
 
 logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId=%X{traceId:-none} spanId=%X{spanId:-none}] %logger{36} - %msg%n"
   level:
     com.timeslot: INFO
     org.springframework.web: WARN
