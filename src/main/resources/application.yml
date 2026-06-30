@@ -79,4 +79,5 @@ logging:
   level:
     com.timeslot: INFO
     org.springframework.web: WARN
+    org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG
     org.flywaydb: INFO
