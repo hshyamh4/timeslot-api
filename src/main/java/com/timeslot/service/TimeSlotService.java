@@ -161,9 +161,9 @@ public class TimeSlotService {
             .findByCalendarAndTimeRange(calendarId, from, to, Pageable.unpaged())
             .getContent();
 
-        long free   = allSlots.stream().filter(s -> s.getStatus() == SlotStatus.FREE).count();
-        long busy   = allSlots.stream().filter(s -> s.getStatus() == SlotStatus.BUSY).count();
-        long booked = allSlots.stream().filter(s -> s.getStatus() == SlotStatus.BOOKED).count();
+        long free   = allSlots.stream().filter(timeSlot -> timeSlot.getStatus() == SlotStatus.FREE).count();
+        long busy   = allSlots.stream().filter(timeSlot -> timeSlot.getStatus() == SlotStatus.BUSY).count();
+        long booked = allSlots.stream().filter(timeSlot -> timeSlot.getStatus() == SlotStatus.BOOKED).count();
 
         log.info("Availability result calendarId={} from={} to={} total={} free={} busy={} booked={}",
             calendarId, from, to, allSlots.size(), free, busy, booked);
@@ -175,14 +175,14 @@ public class TimeSlotService {
         return new AvailabilityResponse(calendarId, from, to, allSlots.size(), free, busy, booked, responses);
     }
 
-    public TimeSlotResponse toResponse(TimeSlot slot) {
+    private TimeSlotResponse toResponse(TimeSlot slot) {
         MeetingResponse meetingResponse = null;
         if (slot.getMeeting() != null) {
-            var m = slot.getMeeting();
+            var meeting = slot.getMeeting();
             meetingResponse = new MeetingResponse(
-                m.getId(), m.getTitle(), m.getDescription(),
+                meeting.getId(), meeting.getTitle(), meeting.getDescription(),
                 slot.getId(), slot.getStartTime(), slot.getEndTime(),
-                m.getParticipants(), m.getCreatedAt()
+                meeting.getParticipants(), meeting.getCreatedAt()
             );
         }
         return new TimeSlotResponse(

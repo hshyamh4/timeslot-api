@@ -21,12 +21,12 @@ public class CalendarService {
     public CalendarResponse getCalendar(UUID calendarId) {
         log.debug("Fetching calendar id={}", calendarId);
         return calendarRepository.findByIdWithOwner(calendarId)
-            .map(c -> {
-                log.debug("Found calendar id={} name='{}' ownerId={}", c.getId(), c.getName(), c.getOwner().getId());
+            .map(calendar -> {
+                log.debug("Found calendar id={} name='{}' ownerId={}", calendar.getId(), calendar.getName(), calendar.getOwner().getId());
                 return new CalendarResponse(
-                    c.getId(), c.getName(), c.getDescription(),
-                    c.getOwner().getId(), c.getOwner().getEmail(),
-                    c.getCreatedAt());
+                    calendar.getId(), calendar.getName(), calendar.getDescription(),
+                    calendar.getOwner().getId(), calendar.getOwner().getEmail(),
+                    calendar.getCreatedAt());
             })
             .orElseThrow(() -> new ResourceNotFoundException("Calendar", calendarId));
     }
@@ -35,12 +35,12 @@ public class CalendarService {
     public CalendarResponse getCalendarByUser(UUID userId) {
         log.debug("Fetching calendar for userId={}", userId);
         return calendarRepository.findByOwnerId(userId)
-            .map(c -> {
-                log.debug("Found calendar id={} name='{}' for userId={}", c.getId(), c.getName(), userId);
+            .map(calendar -> {
+                log.debug("Found calendar id={} name='{}' for userId={}", calendar.getId(), calendar.getName(), userId);
                 return new CalendarResponse(
-                    c.getId(), c.getName(), c.getDescription(),
-                    c.getOwner().getId(), c.getOwner().getEmail(),
-                    c.getCreatedAt());
+                    calendar.getId(), calendar.getName(), calendar.getDescription(),
+                    calendar.getOwner().getId(), calendar.getOwner().getEmail(),
+                    calendar.getCreatedAt());
             })
             .orElseThrow(() -> new ResourceNotFoundException("Calendar for user", userId));
     }

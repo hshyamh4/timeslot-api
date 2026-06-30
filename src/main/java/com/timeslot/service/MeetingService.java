@@ -113,8 +113,8 @@ public class MeetingService {
             .orElseThrow(() -> new ResourceNotFoundException("Calendar", calendarId));
 
         Page<Meeting> page = meetingRepository.findByCalendarAndTimeRange(calendarId, from, to, pageable);
-        return PageResponse.from(page.map(m ->
-            toResponse(m, m.getTimeSlot().getStartTime(), m.getTimeSlot().getEndTime())));
+        return PageResponse.from(page.map(meeting ->
+            toResponse(meeting, meeting.getTimeSlot().getStartTime(), meeting.getTimeSlot().getEndTime())));
     }
 
     private MeetingResponse toResponse(Meeting meeting, Instant startTime, Instant endTime) {
